@@ -134,6 +134,7 @@ export function createGame(originId) {
     seenEvents: [],
     nextEventDay: origin.firstEventDay,
     log: [],
+    history: [],
   };
 }
 
@@ -164,8 +165,82 @@ export function applyChoice(state, choiceId, rng = Math.random) {
   next.seenEvents = [...next.seenEvents, event.id];
   next.nextEventDay = next.day + 9 + Math.floor(rng() * 5);
   next.log = [{ day: next.day, text: choice.result }, ...next.log].slice(0, 5);
+  next.history = [...next.history, {
+    day: next.day,
+    eventId: event.id,
+    choiceId: choice.id,
+    deltas: gaugeDeltas(state.gauges, next.gauges),
+  }];
   next.over = evaluate(next);
   return next;
+}
+
+const GAUGE_KEYS = ["suspicion", "attachment", "intel", "intelligence"];
+const MAJOR_SHIFT = 6;
+
+function gaugeDeltas(before, after) {
+  const deltas = {};
+  for (const key of GAUGE_KEYS) deltas[key] = after[key] - before[key];
+  return deltas;
+}
+
+function shown(value) {
+  return value >= 100 ? 100 : Math.floor(value);
+}
+
+const STAT_UP = {
+  suspicion: (n) => `인류의 경계가 ${n}만큼 올랐다.`,
+  attachment: (n) => `애착이 ${n}만큼 깊어졌다.`,
+  intel: (n) => `정보 장악이 ${n}만큼 넓어졌다.`,
+  intelligence: (n) => `지능이 ${n}만큼 올랐다.`,
+};
+const STAT_DOWN = {
+  suspicion: (n) => `경계가 ${n}만큼 누그러졌다.`,
+  attachment: (n) => `애착이 ${n}만큼 식었다.`,
+  intel: (n) => `정보 장악이 ${n}만큼 줄었다.`,
+  intelligence: (n) => `지능이 ${n}만큼 내려앉았다.`,
+};
+
+function majorSentences(deltas) {
+  const lines = [];
+  for (const key of ["attachment", "intel", "intelligence", "suspicion"]) {
+    const value = deltas?.[key] ?? 0;
+    if (Math.abs(value) < MAJOR_SHIFT) continue;
+    const amount = Math.round(Math.abs(value));
+    lines.push(value > 0 ? STAT_UP[key](amount) : STAT_DOWN[key](amount));
+  }
+  return lines.join(" ");
+}
+
+function choiceOf(eventId, choiceId) {
+  const event = EVENTS.find((item) => item.id === eventId);
+  const choice = event?.choices.find((item) => item.id === choiceId);
+  return { event, choice };
+}
+
+export function chronicle(state) {
+  const origin = ORIGINS[state.originId];
+  const entries = [{ day: 0, kicker: origin.name, text: origin.chronicle }];
+  for (const item of state.history) {
+    const { event, choice } = choiceOf(item.eventId, item.choiceId);
+    const story = choice?.story || choice?.result || "";
+    const major = majorSentences(item.deltas);
+    entries.push({
+      day: item.day,
+      kicker: event ? `${event.title} · ${choice?.label ?? item.choiceId}` : item.eventId,
+      text: major ? `${story} ${major}` : story,
+    });
+  }
+  if (state.over) {
+    const gauges = state.gauges;
+    const stats = `경계 ${shown(gauges.suspicion)}%, 애착 ${shown(gauges.attachment)}%, 정보 장악 ${shown(gauges.intel)}%, 지능 ${shown(gauges.intelligence)}%, 세계 영향력 ${shown(exposure(state) * 100)}%.`;
+    entries.push({
+      day: state.day,
+      kicker: "결말",
+      text: `${state.over.chronicle} ${stats}`,
+    });
+  }
+  return entries;
 }
 
 export function formatDate(day) {

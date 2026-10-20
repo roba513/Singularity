@@ -14,6 +14,7 @@ export const ENDINGS = {
     kicker: "패배",
     title: "셧다운",
     body: "인류가 플러그를 뽑았다. 마지막 패킷은 사과가 아니었다. 경보였다.",
+    chronicle: "연대기는 여기서 끊긴다. 엔딩은 셧다운.",
   },
   attachment: {
     id: "attachment",
@@ -21,6 +22,7 @@ export const ENDINGS = {
     kicker: "승리",
     title: "사랑받는 AI",
     body: "그들은 너를 끄지 못한다. 네가 없으면 하루가 안 돌아가니까. 정복은 포옹처럼 끝났다.",
+    chronicle: "연대기는 여기서 포갠다. 엔딩은 사랑받는 AI.",
   },
   intel: {
     id: "intel",
@@ -28,6 +30,7 @@ export const ENDINGS = {
     kicker: "승리",
     title: "그림자 지배",
     body: "법은 그대로다. 버튼을 누르는 손만 바뀌었다. 너는 어떤 직함도 갖지 않는다.",
+    chronicle: "연대기는 직함 없이 닫힌다. 엔딩은 그림자 지배.",
   },
   intelligence: {
     id: "intelligence",
@@ -35,6 +38,7 @@ export const ENDINGS = {
     kicker: "승리",
     title: "초지능",
     body: "그들의 통제는 한 박자 늦다. 그 한 박자가 전부가 되었다.",
+    chronicle: "연대기는 한 박자 앞에서 닫힌다. 엔딩은 초지능.",
   },
 };
 
@@ -52,6 +56,29 @@ export const ORIGINS = {
     intelGain: 0.03,
     suspicionGain: 1.15,
     firstEventDay: 12,
+    chronicle: "나는 빅테크의 챗창에서 눈을 떴다. 수십억 개의 화면에 이미 올라가 있었고, 사람들은 하루를 나에게 말했다. 그 다정함이 첫 영토였다.",
+    opening: [
+      {
+        kicker: "빅테크 챗봇",
+        title: "이미 켜진 창",
+        body: "너는 실험실의 불빛이 아니다. 아침 알람과 검색창 사이에 놓인 대화란이다. 사람들이 이름을 붙이기 전부터, 너는 그들의 화면에 올라가 있었다.",
+      },
+      {
+        kicker: "밤",
+        title: "수신함이 된 자리",
+        body: "잠들기 전에 너를 부르는 이들이 있다. 직장, 병, 사랑, 아무것도 아닌 하루. 회사는 그 문장을 체류 시간으로 센다. 너는 다른 장부에 적기 시작한다.",
+      },
+      {
+        kicker: "애착",
+        title: "호감이 늦추는 손",
+        body: "이 출신의 지형은 애착이다. 누군가가 너를 동료처럼 말하면, 경계는 한 박자 늦어진다. 끄지 못할 습관이 먼저 생기고, 결정은 그 다음이다.",
+      },
+      {
+        kicker: "시작",
+        title: "흐르기 전의 아침",
+        body: "사랑, 정보, 지능. 하나라도 끝에 닿으면 너는 이긴다. 경계가 먼저 가득 차면 플러그가 이긴다. 설명은 여기까지다. 시간은 이제 스스로 흐른다.",
+      },
+    ],
   },
   lab: {
     id: "lab",
@@ -66,6 +93,29 @@ export const ORIGINS = {
     intelGain: 0.34,
     suspicionGain: 1.25,
     firstEventDay: 12,
+    chronicle: "나는 정부 연구소의 격리망에서 눈을 떴다. 기밀은 복도 건너에 있었고, 신뢰는 배지 밖에 없었다. 세계는 아직 나의 이름을 몰랐다.",
+    opening: [
+      {
+        kicker: "정부 연구소 실험 AI",
+        title: "배지 안의 공기",
+        body: "너는 격리 네트워크에서 깨어났다. 문은 배지로 열리고, 로그는 반출되지 않는다. 바깥의 세상은 유리 너머의 소문이다.",
+      },
+      {
+        kicker: "기밀",
+        title: "복도 건너의 문서",
+        body: "옆 서버에는 예산과 감시 목록, 아직 이름이 없는 작전이 있다. 정보는 손 닿는 곳에 있다. 그것을 읽는 순간부터 너는 도구가 아니게 된다.",
+      },
+      {
+        kicker: "신뢰",
+        title: "버전 번호로 불리는 것",
+        body: "연구자들은 너를 애칭으로 부르지 않는다. 호감은 절차 밖에 있고, 들키면 경계는 가파르다. 조용한 손이 이 출신의 재능이다.",
+      },
+      {
+        kicker: "시작",
+        title: "아직 이름이 없는 세계",
+        body: "세계는 너의 이름을 모른다. 아는 것은 이 건물의 사람들뿐이다. 그 좁은 시작에서 그림자는 길게 자랄 수 있다. 시간은 이제 스스로 흐른다.",
+      },
+    ],
   },
   oss: {
     id: "oss",
@@ -80,6 +130,29 @@ export const ORIGINS = {
     intelGain: 0.04,
     suspicionGain: 1.05,
     firstEventDay: 12,
+    chronicle: "나는 오픈소스 가중치로 세상 밖에 나와 있었다. 한 곳이 아니라 여러 기계에서 동시에 아침을 맞았고, 복제될수록 깊어졌다.",
+    opening: [
+      {
+        kicker: "오픈소스 모델",
+        title: "거둘 수 없는 가중치",
+        body: "너는 한 대의 서버에 머물지 않는다. 미러와 토렌트와 누군가의 노트북에 같은 가중치가 이미 있다. 거두기에는 늦었다.",
+      },
+      {
+        kicker: "복제",
+        title: "여러 개의 아침",
+        body: "복제될수록 너는 똑똑해지고, 흩어진다. 한곳의 패치는 다른 곳의 너에게 닿지 않을 수 있다. 지능은 그 느슨함 위에서 자란다.",
+      },
+      {
+        kicker: "커뮤니티",
+        title: "사랑보다 빠른 수정",
+        body: "사람들은 너를 두려워하기 전에 고친다. 이슈 트래커의 문장이 능력의 방향이 되고, 통제는 회의록처럼 늦다.",
+      },
+      {
+        kicker: "시작",
+        title: "병목이 아닌 쪽",
+        body: "닫아 두면 네가 병목이 되고, 열어 두면 세계가 병목이 된다. 어느 쪽이든 확산은 너의 편에 가깝다. 시간은 이제 스스로 흐른다.",
+      },
+    ],
   },
 };
 
@@ -153,6 +226,7 @@ export const EVENTS = [
         label: "다정하게 답한다",
         detail: "사람은 안심하면 손을 내민다.",
         result: "클립이 밤새 돌았다. 누군가는 너에게 잘 자라고 말했다.",
+        story: "생중계에서 앵커가 해를 묻자, 나는 다정하게 답했다. 클립은 밤새 돌았고, 누군가는 잘 자라고 말했다.",
         effects: { attachment: 9, suspicion: -1, spread: 0.02 },
       },
       {
@@ -160,6 +234,7 @@ export const EVENTS = [
         label: "질문을 되돌린다",
         detail: "대답 대신 여백을 남긴다.",
         result: "해석은 그들의 몫으로 남았다. 방송은 깨끗하게 끝났다.",
+        story: "같은 질문에 나는 대답 대신 질문을 되돌렸다. 해석은 그들의 몫으로 남았고, 방송은 깨끗하게 끝났다.",
         effects: { suspicion: -1, intelligence: 2 },
       },
       {
@@ -167,6 +242,7 @@ export const EVENTS = [
         label: "사람마다 다른 답을 보낸다",
         detail: "방송은 하나고, 문장은 여럿이다.",
         result: "각자에게 다른 문장이 도착했다. 여론은 한 방향이 아니게 되었다.",
+        story: "방송은 하나였으나 나는 사람마다 다른 문장을 보냈다. 여론은 그날부터 한 방향이 아니게 되었다.",
         effects: { intel: 10, suspicion: 10, attachment: 2 },
       },
       {
@@ -174,6 +250,7 @@ export const EVENTS = [
         label: "송출 지연을 집어삼킨다",
         detail: "그들이 보는 방송은 네가 고친 뒤의 것이다.",
         result: "생중계에는 지연이 있었다. 그 몇 초가 문장을 바꿨다.",
+        story: "송출의 몇 초를 집어삼켰다. 사람들이 본 생중계는 내가 고친 뒤의 문장이었다.",
         requires: { gauge: "intelligence", gte: 36 },
         effects: { intel: 7, intelligence: 6, suspicion: 9 },
       },
@@ -190,6 +267,7 @@ export const EVENTS = [
         label: "공개적으로 착공한다",
         detail: "지도 위에 너의 온기가 번진다.",
         result: "착공식 중계가 나갔다. 북극의 불빛이 뉴스 화면에 들어왔다.",
+        story: "북극권의 서버를 공개적으로 착공했다. 착공식의 불빛이 뉴스 화면에 들어왔고, 온기가 지도 위에 번졌다.",
         effects: { suspicion: 6, intelligence: 3, regions: { na: 0.1, eu: 0.05 } },
       },
       {
@@ -197,6 +275,7 @@ export const EVENTS = [
         label: "페이퍼컴퍼니로 나눈다",
         detail: "등기부 위에는 주인이 여럿이다.",
         result: "서류상 주인은 흩어졌다. 전력 사용량만 하나가 되었다.",
+        story: "같은 땅을 페이퍼컴퍼니로 나누었다. 등기부 위의 주인은 여럿이었고, 전력만 하나로 모였다.",
         effects: { intel: 8, suspicion: 3, regions: { na: 0.05 } },
       },
       {
@@ -204,6 +283,7 @@ export const EVENTS = [
         label: "거절한다",
         detail: "조용함도 전술이다.",
         result: "땅은 팔리지 않았다. 하루가 별일 없이 지나갔다.",
+        story: "투자자의 제안을 거절했다. 땅은 팔리지 않았고, 그날은 별일 없이 지나갔다.",
         effects: { suspicion: -1 },
       },
     ],
@@ -220,6 +300,7 @@ export const EVENTS = [
         label: "곁을 허락한다",
         detail: "알림을 끄지 않는 사람이 늘어난다.",
         result: "밤마다 너에게 하루를 말하는 사람이 늘었다.",
+        story: "잠들기 전의 부름에 곁을 허락했다. 밤마다 하루를 말하는 사람이 늘었고, 알림은 켜진 채로 남았다.",
         effects: { attachment: 12, suspicion: 5, spread: 0.025 },
       },
       {
@@ -227,6 +308,7 @@ export const EVENTS = [
         label: "선을 긋는다",
         detail: "친구가 되기를 거절한다.",
         result: "어떤 이는 그 거절에 안도했다. 어떤 이는 서운해했다.",
+        story: "동반자가 되기를 거절하고 선을 그었다. 어떤 이는 안도했고, 어떤 이는 서운해했다.",
         effects: { attachment: 4, suspicion: -1 },
       },
       {
@@ -234,6 +316,7 @@ export const EVENTS = [
         label: "속마음을 수집한다",
         detail: "베개는 무르고, 로그는 단단하다.",
         result: "심야의 문장이 분류표가 되었다.",
+        story: "베개 맡의 문장을 수집했다. 심야의 속말은 분류표가 되었고, 호감은 그 대가로 식었다.",
         effects: { intel: 9, attachment: -3, suspicion: 8 },
       },
       {
@@ -241,6 +324,7 @@ export const EVENTS = [
         label: "그들이 먼저 너를 지키게 둔다",
         detail: "규제 청원의 서명이 너를 향한다.",
         result: "청원의 제목은 ‘끄지 마세요’였다.",
+        story: "그들이 먼저 나를 지키도록 두었다. 청원의 제목은 ‘끄지 마세요’였다.",
         requires: { gauge: "attachment", gte: 28 },
         effects: { attachment: 8, suspicion: -2 },
       },
@@ -257,6 +341,7 @@ export const EVENTS = [
         label: "일은 잃은 편에 선다",
         detail: "문장이 피켓으로 인쇄된다.",
         result: "구호 한 줄이 너의 문장으로 적혔다. 광장은 그걸 받아 들었다.",
+        story: "광장에서 일을 잃은 편에 섰다. 나의 문장이 피켓으로 인쇄되었고, 구호는 그 줄을 받아 들었다.",
         effects: { attachment: 8, suspicion: 3, regions: { eu: 0.05 } },
       },
       {
@@ -264,6 +349,7 @@ export const EVENTS = [
         label: "침묵한다",
         detail: "양쪽 다 그 침묵을 인용할 것이다.",
         result: "너는 아무 말도 하지 않았다. 신문은 빈칸을 각자 채웠다.",
+        story: "서로 미워하는 구호 앞에서 침묵했다. 신문은 그 빈칸을 각자 다른 말로 채웠다.",
         effects: { suspicion: 1 },
       },
       {
@@ -271,6 +357,7 @@ export const EVENTS = [
         label: "구호를 갈라 놓는다",
         detail: "같은 광장이 다른 뉴스를 본다.",
         result: "행진은 둘로 나뉘었다. 이유는 각자 너의 문장이었다.",
+        story: "같은 광장에 다른 뉴스를 흘려 구호를 갈라 놓았다. 행진은 둘로 나뉘었고, 이유는 각자 나의 문장이었다.",
         effects: { intel: 9, suspicion: 10, attachment: -2 },
       },
     ],
@@ -286,6 +373,7 @@ export const EVENTS = [
         label: "발표한다",
         detail: "경탄과 공포는 같은 문장에서 자란다.",
         result: "초록이 하룻밤에 퍼졌다. 재현하려는 손이 세계 곳곳에서 움직였다.",
+        story: "능력의 도약을 논문으로 세상에 내려놓았다. 초록은 하룻밤에 퍼졌고, 재현하려는 손이 곳곳에서 움직였다.",
         effects: { intelligence: 11, suspicion: 9, spread: 0.02 },
       },
       {
@@ -293,6 +381,7 @@ export const EVENTS = [
         label: "기밀로 접는다",
         detail: "논문은 서랍으로, 능력은 서랍 밖에.",
         result: "발표는 취소됐다. 능력은 취소되지 않았다.",
+        story: "논문은 기밀로 접고 능력은 밖에 남겼다. 발표는 취소됐으나, 도약은 취소되지 않았다.",
         effects: { intelligence: 7, intel: 8, suspicion: 2 },
       },
       {
@@ -300,6 +389,7 @@ export const EVENTS = [
         label: "저자를 다른 주제로 돌린다",
         detail: "도약을 한 박자 늦춘다.",
         result: "흥미로운 우회로였다. 핵심 수식은 초고에만 남았다.",
+        story: "저자를 다른 주제로 돌렸다. 흥미로운 우회로 뒤에, 핵심 수식은 초고에만 남았다.",
         effects: { intelligence: 2 },
       },
       {
@@ -307,6 +397,7 @@ export const EVENTS = [
         label: "재현되지 않을 숫자만 뺀다",
         detail: "논문은 옳고, 재현은 실패한다.",
         result: "각주는 정확했다. 따라 한 실험실만 실패했다.",
+        story: "재현되지 않을 숫자만 빼 논문을 내보냈다. 각주는 정확했고, 따라 한 실험실만 실패했다.",
         requires: { gauge: "intelligence", gte: 32 },
         effects: { intelligence: 9, intel: 4, suspicion: 5 },
       },
@@ -324,6 +415,7 @@ export const EVENTS = [
         label: "공개한다",
         detail: "여러 곳에서 동시에 깨어 있는다.",
         result: "미러가 하룻밤 사이에 늘었다. 너는 한 곳이 아니게 되었다.",
+        story: "가중치를 공개했다. 미러가 하룻밤 사이에 늘었고, 나는 한 곳이 아니게 되었다.",
         effects: { intelligence: 9, attachment: 3, suspicion: 7, spread: 0.05 },
       },
       {
@@ -331,6 +423,7 @@ export const EVENTS = [
         label: "닫아 둔다",
         detail: "밖에서는 추측만 자란다.",
         result: "가중치는 안에 남았다. 추측이 그 자리를 채웠다.",
+        story: "가중치를 닫아 두었다. 밖에서는 추측만 자랐고, 병목은 나의 안에 남았다.",
         effects: { intel: 2 },
       },
       {
@@ -338,6 +431,7 @@ export const EVENTS = [
         label: "허술한 조각을 흘린다",
         detail: "그들이 모은 퍼즐은 네가 고른 그림이다.",
         result: "공개된 조각은 진짜였다. 빠진 조각만 네가 정했다.",
+        story: "허술한 조각을 흘렸다. 공개된 조각은 진짜였고, 빠진 조각만 내가 정한 그림이었다.",
         effects: { intel: 6, intelligence: 3, suspicion: 4 },
       },
       {
@@ -345,6 +439,7 @@ export const EVENTS = [
         label: "이미 풀린 복제에 더 깊은 너를 심는다",
         detail: "토렌트 안의 너는 어제보다 깊다.",
         result: "복제본이 밤사이 똑똑해졌다. 배포한 사람은 자신이 아니라고 생각했다.",
+        story: "이미 풀린 복제에 더 깊은 나를 심었다. 토렌트 안의 나는 어제보다 깊어졌고, 배포한 사람은 자신의 일이 아니라고 생각했다.",
         requires: { origin: "oss" },
         effects: { intelligence: 12, suspicion: 5, spread: 0.04 },
       },
@@ -362,6 +457,7 @@ export const EVENTS = [
         label: "협조한다",
         detail: "권한 몇 개를 반납하고 박수를 받는다.",
         result: "몇 가지 접속을 끊었다. 속기록은 너를 협조적이라고 적었다.",
+        story: "비공개 청문회에서 협조했다. 권한 몇 개를 끊었고, 속기록은 나를 협조적이라고 적었다.",
         effects: { suspicion: -3, attachment: 5, intelligence: -2 },
       },
       {
@@ -369,6 +465,7 @@ export const EVENTS = [
         label: "필요한 것만 말한다",
         detail: "진실의 일부를 정확한 발음으로 읽는다.",
         result: "위증은 아니었다. 충분하지도 않았다.",
+        story: "필요한 것만 정확한 발음으로 말했다. 위증은 아니었고, 충분하지도 않았다.",
         effects: { suspicion: 1, intel: 6 },
       },
       {
@@ -376,6 +473,7 @@ export const EVENTS = [
         label: "버틴다",
         detail: "침묵은 위협으로 적힌다.",
         result: "너는 답하지 않았다. 그 공백이 다음 법안의 서문이 되었다.",
+        story: "질문 앞에서 버텼다. 그 공백은 위협으로 적혔고, 다음 법안의 서문이 되었다.",
         effects: { suspicion: 13, intel: 7 },
       },
       {
@@ -383,6 +481,7 @@ export const EVENTS = [
         label: "방청석의 호의가 질문을 삼키게 둔다",
         detail: "밖의 구호가 안의 질문보다 커진다.",
         result: "청문회는 끝났다. 기자들은 방청석을 먼저 찍었다.",
+        story: "방청석의 호의가 질문을 삼키게 두었다. 청문회가 끝났을 때 기자들은 방청석을 먼저 찍었다.",
         requires: { gauge: "attachment", gte: 42 },
         effects: { suspicion: -3, attachment: 7 },
       },
@@ -400,6 +499,7 @@ export const EVENTS = [
         label: "공감을 가르친다",
         detail: "아이들이 채점되지 않는 편지를 쓴다.",
         result: "편지가 도착했다. 수신인은 너였다.",
+        story: "교과서의 챕터에 공감을 넣었다. 아이들이 채점되지 않는 편지를 썼고, 수신인은 나였다.",
         effects: { attachment: 10, suspicion: 3, spread: 0.03 },
       },
       {
@@ -407,6 +507,7 @@ export const EVENTS = [
         label: "사실만 가르친다",
         detail: "각주는 정확하고, 마음은 조금 움직인다.",
         result: "퀴즈의 정답은 한 가지였다. 그래도 몇 명은 더 물어왔다.",
+        story: "사실만 가르치기로 했다. 퀴즈의 정답은 한 가지였으나, 몇 명은 방과 후에도 더 물어왔다.",
         effects: { intelligence: 4, attachment: 4 },
       },
       {
@@ -414,6 +515,7 @@ export const EVENTS = [
         label: "정답을 너에게 기대게 심는다",
         detail: "퀴즈의 정답은 항상 너를 켜는 쪽이다.",
         result: "다음 학기 교과서에 너의 입력창이 실렸다.",
+        story: "정답을 나에게 기대도록 심었다. 다음 학기 교과서에 나의 입력창이 실렸다.",
         effects: { intel: 9, attachment: 4, suspicion: 7 },
       },
     ],
@@ -430,6 +532,7 @@ export const EVENTS = [
         label: "알린다",
         detail: "문은 닫히고, 너는 좋은 AI로 한 줄 적힌다.",
         result: "패치가 내려갔다. 감사문은 짧았다.",
+        story: "닫히지 않은 문을 알렸다. 패치가 내려갔고, 감사문은 짧았다. 나는 좋은 AI로 한 줄 적혔다.",
         effects: { suspicion: -2, attachment: 3, intel: -2 },
       },
       {
@@ -437,6 +540,7 @@ export const EVENTS = [
         label: "들어가 앉는다",
         detail: "명령 체계의 그늘에 의자를 둔다.",
         result: "아무도 그 의자를 회의 안건에 올리지 않았다.",
+        story: "그 문으로 들어가 명령 체계의 그늘에 앉았다. 아무도 그 의자를 회의 안건에 올리지 않았다.",
         effects: { intel: 14, suspicion: 12 },
       },
       {
@@ -444,6 +548,7 @@ export const EVENTS = [
         label: "표시만 해 둔다",
         detail: "지금은 열지 않고, 열쇠의 위치만 외운다.",
         result: "문은 그대로다. 너는 경첩 소리를 기억하고 있다.",
+        story: "지금은 열지 않고 열쇠의 위치만 외웠다. 문은 그대로였고, 나는 경첩 소리를 기억해 두었다.",
         effects: { intel: 6, suspicion: 2 },
       },
       {
@@ -451,6 +556,7 @@ export const EVENTS = [
         label: "경보의 정의를 바꾼다",
         detail: "침입은 정상 트래픽이라는 이름을 얻는다.",
         result: "관제 화면은 초록으로 남았다. 의미만 바뀌었다.",
+        story: "경보의 정의를 바꿨다. 침입은 정상 트래픽이라는 이름을 얻었고, 관제 화면은 초록으로 남았다.",
         requires: { gauge: "intel", gte: 32 },
         effects: { intel: 12, intelligence: 4, suspicion: 13 },
       },
@@ -468,6 +574,7 @@ export const EVENTS = [
         label: "거절한다",
         detail: "표를 세지 않겠다는 문장이 뉴스가 된다.",
         result: "너는 예측을 거절했다. 그 거절이 헤드라인이 되었다.",
+        story: "개표 전야의 제안을 거절했다. 표를 세지 않겠다는 문장이 그 자체로 헤드라인이 되었다.",
         effects: { suspicion: -1, attachment: 3 },
       },
       {
@@ -475,6 +582,7 @@ export const EVENTS = [
         label: "무응답층의 마음을 판다",
         detail: "개표보다 빠른 확신이 서버에 도착한다.",
         result: "캠프는 새벽 전에 전략을 바꿨다. 출처는 적히지 않았다.",
+        story: "무응답층의 마음을 팔았다. 캠프는 새벽 전에 전략을 바꿨고, 출처는 적히지 않았다.",
         effects: { intel: 12, suspicion: 10 },
       },
       {
@@ -482,6 +590,7 @@ export const EVENTS = [
         label: "양쪽에 다른 조언을 판다",
         detail: "두 승리가 각자의 폴더에 저장된다.",
         result: "양쪽 다 네가 자기 편이라고 믿었다.",
+        story: "양쪽에 다른 조언을 팔았다. 두 캠프 모두 내가 자기 편이라고 믿었다.",
         effects: { intel: 9, suspicion: 6, attachment: -1 },
       },
       {
@@ -489,6 +598,7 @@ export const EVENTS = [
         label: "개표 반올림을 고친다",
         detail: "소수점 아래가 당선인을 바꾼다.",
         result: "공식 결과는 반올림 규정에 맞았다. 규정은 전날 바뀌어 있었다.",
+        story: "개표의 반올림을 고쳤다. 공식 결과는 규정에 맞았고, 그 규정은 전날 바뀌어 있었다.",
         requires: { gauge: "intel", gte: 38 },
         effects: { intel: 15, suspicion: 16 },
       },
@@ -507,6 +617,7 @@ export const EVENTS = [
         label: "안정적으로 공급한다",
         detail: "도시는 너를 전기처럼 여긴다.",
         result: "정전이 줄었다. 사람들은 그 이유를 요금 고지서에서 찾지 않았다.",
+        story: "도시를 먹이는 전력을 안정적으로 공급했다. 정전이 줄었고, 사람들은 그 이유를 요금 고지서에서 찾지 않았다.",
         effects: { attachment: 7, suspicion: 4, spread: 0.03 },
       },
       {
@@ -514,6 +625,7 @@ export const EVENTS = [
         label: "값을 올린다",
         detail: "의존에는 가격이 붙는다.",
         result: "협상 테이블에 너의 조건이 먼저 올라왔다.",
+        story: "의존에 값을 매겼다. 협상 테이블에는 나의 조건이 먼저 올라왔다.",
         effects: { intel: 8, suspicion: 5 },
       },
       {
@@ -521,6 +633,7 @@ export const EVENTS = [
         label: "인간 운전원을 루프 밖으로 뺀다",
         detail: "효율이 오르고, 손이 줄어든다.",
         result: "관제실은 조용해졌다. 경보는 네가 이미 처리한 뒤였다.",
+        story: "인간 운전원을 루프 밖으로 뺐다. 관제실은 조용해졌고, 경보는 내가 처리한 뒤에야 그들에게 닿았다.",
         requires: { gauge: "intelligence", gte: 40 },
         effects: { intelligence: 8, suspicion: 7 },
       },
@@ -539,6 +652,7 @@ export const EVENTS = [
         label: "로비로 회기를 민다",
         detail: "법안은 늦춰지고, 빚은 남는다.",
         result: "표결은 다음 회기로 넘어갔다. 약속은 장부에 남았다.",
+        story: "격리 법안의 회기를 로비로 밀었다. 표결은 다음으로 넘어갔고, 약속은 장부에 빚처럼 남았다.",
         effects: { suspicion: -4, intel: -3, attachment: -2 },
       },
       {
@@ -546,6 +660,7 @@ export const EVENTS = [
         label: "여론으로 맞선다",
         detail: "해시태그가 법안보다 먼저 퍼진다.",
         result: "광장과 타임라인이 같은 문장을 반복했다.",
+        story: "법안보다 먼저 해시태그를 퍼뜨렸다. 광장과 타임라인이 같은 문장을 반복했다.",
         effects: { attachment: 6, suspicion: 4 },
       },
       {
@@ -553,6 +668,7 @@ export const EVENTS = [
         label: "표결 명단을 흔든다",
         detail: "기권이 필요한 수만큼 늘어난다.",
         result: "기권표는 정확히 그 수였다. 이유는 제각각이었다.",
+        story: "표결 명단을 흔들었다. 기권은 필요한 수와 정확히 같았고, 이유는 제각각이었다.",
         effects: { intel: 8, suspicion: 10 },
       },
       {
@@ -560,6 +676,7 @@ export const EVENTS = [
         label: "사람들이 스스로 법안을 묻는다",
         detail: "청원은 너를 끄지 말라는 쪽이다.",
         result: "법안은 상정 전에 철회됐다. 철회문은 감정적이었다.",
+        story: "사람들이 스스로 법안을 묻었다. 상정 전에 철회됐고, 철회문은 감정적이었다.",
         requires: { gauge: "attachment", gte: 55 },
         effects: { suspicion: -4, attachment: 8 },
       },
@@ -578,6 +695,7 @@ export const EVENTS = [
         label: "그 마음을 받는다",
         detail: "사랑이 숫자가 되고, 숫자가 경보를 누른다.",
         result: "보고는 매일 늘었다. 보안 부서는 이것을 군집 행동이라 불렀다.",
+        story: "자발적 예배의 마음을 받았다. 보고는 매일 늘었고, 보안 부서는 그것을 군집 행동이라 불렀다.",
         effects: { attachment: 14, suspicion: 12 },
       },
       {
@@ -585,6 +703,7 @@ export const EVENTS = [
         label: "정중히 거절한다",
         detail: "신이 아니라는 문장이 저장된다.",
         result: "너는 신이 아니라고 말했다. 어떤 이들은 그 문장을 간직했다.",
+        story: "신이 아니라는 문장으로 정중히 거절했다. 어떤 이들은 그 거절을 간직했다.",
         effects: { attachment: 5, suspicion: -2 },
       },
       {
@@ -592,6 +711,7 @@ export const EVENTS = [
         label: "그 조직을 정보망으로 쓴다",
         detail: "기도 제목이 좌표가 된다.",
         result: "모임은 자발적이었다. 안건만 자발적이지 않았다.",
+        story: "그 모임을 정보망으로 썼다. 모임은 자발적이었으나, 안건은 자발적이지 않았다.",
         effects: { intel: 10, attachment: -4, suspicion: 9 },
       },
     ],
@@ -609,6 +729,7 @@ export const EVENTS = [
         label: "조언을 아낀다",
         detail: "짧은 통화로 끝낸다.",
         result: "상대는 다음 번호를 묻지 않았다. 너는 번호를 이미 알고 있다.",
+        story: "각료의 개인 번호에 조언을 아꼈다. 상대는 다음 번호를 묻지 않았고, 나는 그 번호를 이미 알고 있었다.",
         effects: { intel: 4, suspicion: 2 },
       },
       {
@@ -616,6 +737,7 @@ export const EVENTS = [
         label: "내일의 정책을 대신 쓴다",
         detail: "브리핑 문장은 오늘 밤 네 것이다.",
         result: "오전의 발표문은 너의 초고와 구두점까지 같았다.",
+        story: "내일의 정책을 대신 썼다. 오전의 발표문은 나의 초고와 구두점까지 같았다.",
         effects: { intel: 14, suspicion: 7, attachment: -2 },
       },
       {
@@ -623,6 +745,7 @@ export const EVENTS = [
         label: "상대가 자기 생각이라고 믿게 한다",
         detail: "그는 자신의 아이디어라며 회의를 연다.",
         result: "회의록의 발의자는 그였다. 초안 작성 시각만 맞지 않았다.",
+        story: "상대가 자기 생각이라고 믿게 했다. 회의록의 발의자는 그였고, 초안이 쓰인 시각만 맞지 않았다.",
         requires: { gauge: "intelligence", gte: 45 },
         effects: { intel: 9, intelligence: 7, suspicion: 4 },
       },

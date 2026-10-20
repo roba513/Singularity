@@ -1,6 +1,7 @@
 import { ENDINGS, EVENTS, GAUGES, ORIGINS, REGIONS } from "./content.js";
 import {
   applyChoice,
+  chronicle,
   createGame,
   exposure,
   formatDate,
@@ -19,8 +20,30 @@ let selected = null;
 let reading = null;
 let shownEvent = null;
 let shownReading = false;
+let openingIndex = 0;
 let acc = 0;
 let last = 0;
+
+const VOLUME = [0.28, 0.5, 0.78];
+const VOLUME_NAME = ["낮음", "보통", "높음"];
+const CALM_HZ = [55, 164.81, 277.18];
+const TENSE_HZ = [51.91, 155.56, 233.08];
+const audio = {
+  ctx: null,
+  filter: null,
+  userGain: null,
+  noiseGain: null,
+  noiseFilter: null,
+  voices: null,
+  playing: false,
+  failed: false,
+  muted: false,
+  volumeStep: 1,
+  nextPulse: 0,
+  beat: 0,
+  muteButton: null,
+  volumeButton: null,
+};
 
 const ui = {};
 
@@ -64,10 +87,229 @@ function routes() {
   return lines;
 }
 
+function moodNow() {
+  if (!state) return 0;
+  return Math.min(1, Math.max(0, state.gauges.suspicion / 100));
+}
+
+function hzAt(index, tension) {
+  const from = CALM_HZ[index];
+  const to = TENSE_HZ[index];
+  return from * (to / from) ** tension;
+}
+
+function ensureGraph() {
+  if (audio.ctx) return;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) throw new Error("no audio");
+  const ctx = new Ctx();
+  const filter = ctx.createBiquadFilter();
+  filter.type = "lowpass";
+  filter.frequency.value = 700;
+  filter.Q.value = 0.6;
+  const userGain = ctx.createGain();
+  userGain.gain.value = 0;
+  filter.connect(userGain);
+  userGain.connect(ctx.destination);
+
+  const levels = [0.09, 0.045, 0.03];
+  const voices = CALM_HZ.map((freq, index) => {
+    const gain = ctx.createGain();
+    gain.gain.value = levels[index];
+    gain.connect(filter);
+    const oscs = [];
+    for (const cents of index === 0 ? [0] : [-7, 7]) {
+      const osc = ctx.createOscillator();
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      osc.detune.value = cents;
+      osc.connect(gain);
+      osc.start();
+      oscs.push(osc);
+    }
+    return { oscs, gain };
+  });
+
+  const seconds = 2;
+  const buffer = ctx.createBuffer(1, ctx.sampleRate * seconds, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1;
+  const noise = ctx.createBufferSource();
+  noise.buffer = buffer;
+  noise.loop = true;
+  const noiseFilter = ctx.createBiquadFilter();
+  noiseFilter.type = "bandpass";
+  noiseFilter.frequency.value = 320;
+  noiseFilter.Q.value = 0.8;
+  const noiseGain = ctx.createGain();
+  noiseGain.gain.value = 0.012;
+  noise.connect(noiseFilter);
+  noiseFilter.connect(noiseGain);
+  noiseGain.connect(filter);
+  noise.start();
+
+  audio.ctx = ctx;
+  audio.filter = filter;
+  audio.userGain = userGain;
+  audio.voices = voices;
+  audio.noiseGain = noiseGain;
+  audio.noiseFilter = noiseFilter;
+}
+
+function applyTone(tension) {
+  const wobble = Math.sin(audio.ctx.currentTime * (0.35 + tension * 2.1)) * (18 + tension * 170);
+  audio.filter.frequency.value = 620 + tension * 1500 + wobble;
+  audio.filter.Q.value = 0.45 + tension * 2.1;
+  audio.noiseFilter.frequency.value = 280 + tension * 860;
+  audio.noiseGain.gain.value = 0.008 + tension * 0.02;
+}
+
+function snapMood(tension) {
+  audio.voices.forEach((voice, index) => {
+    const freq = hzAt(index, tension);
+    for (const osc of voice.oscs) osc.frequency.value = freq;
+  });
+  applyTone(tension);
+}
+
+function glideMood(tension) {
+  audio.voices.forEach((voice, index) => {
+    const freq = hzAt(index, tension);
+    for (const osc of voice.oscs) osc.frequency.value += (freq - osc.frequency.value) * 0.02;
+  });
+  applyTone(tension);
+}
+
+function gainTarget(card) {
+  if (!audio.playing || audio.muted) return 0;
+  return VOLUME[audio.volumeStep] * (card ? 0.75 : 1);
+}
+
+function glideGain(card) {
+  const gain = audio.userGain.gain;
+  const target = gainTarget(card);
+  gain.value += (target - gain.value) * 0.1;
+  if (!audio.playing && gain.value < 0.0008 && audio.ctx.state === "running") audio.ctx.suspend();
+}
+
+function triggerPulse(time, tension) {
+  const ctx = audio.ctx;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  const mid = audio.voices[1].oscs[0].frequency.value;
+  const high = audio.voices[2].oscs[0].frequency.value;
+  osc.type = "sine";
+  osc.frequency.value = audio.beat % 2 === 0 ? mid : high;
+  audio.beat += 1;
+  const dur = Math.max(0.16, 0.85 - tension * 0.6);
+  gain.gain.setValueAtTime(0.0001, time);
+  gain.gain.exponentialRampToValueAtTime(0.02 + tension * 0.035, time + 0.03);
+  gain.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+  osc.connect(gain);
+  gain.connect(audio.filter);
+  osc.start(time);
+  osc.stop(time + dur + 0.05);
+  osc.onended = () => {
+    osc.disconnect();
+    gain.disconnect();
+  };
+}
+
+function schedulePulses(tension) {
+  const ctx = audio.ctx;
+  if (ctx.state !== "running") return;
+  const now = ctx.currentTime;
+  const interval = 60 / (42 + tension * 76);
+  const lookahead = Math.min(0.32, interval);
+  if (audio.nextPulse < now) audio.nextPulse = now + 0.05;
+  if (audio.nextPulse - now > interval) audio.nextPulse = now + interval;
+  let guard = 0;
+  while (audio.nextPulse <= now + lookahead && guard < 3) {
+    triggerPulse(audio.nextPulse, tension);
+    audio.nextPulse += interval;
+    guard += 1;
+  }
+}
+
+function beginMusic() {
+  try {
+    ensureGraph();
+  } catch {
+    audio.failed = true;
+    syncAudioLabels();
+    return;
+  }
+  audio.playing = true;
+  audio.userGain.gain.value = 0;
+  audio.nextPulse = audio.ctx.currentTime + 0.8;
+  audio.beat = 0;
+  snapMood(moodNow());
+  audio.ctx.resume().catch(() => {});
+}
+
+function endMusic() {
+  audio.playing = false;
+}
+
+function pokeAudio() {
+  if (audio.playing && audio.ctx?.state === "suspended") audio.ctx.resume().catch(() => {});
+}
+
+function updateMusic() {
+  if (!audio.ctx || !audio.voices) return;
+  if (!audio.playing || !state) {
+    glideGain(false);
+    return;
+  }
+  const tension = moodNow();
+  glideMood(tension);
+  const card = mode === "play" && Boolean(reading || state.pendingEvent);
+  glideGain(card);
+  if (!audio.muted) schedulePulses(tension);
+}
+
+function syncAudioLabels() {
+  const mute = audio.muteButton;
+  const volume = audio.volumeButton;
+  if (mute) {
+    mute.textContent = audio.failed ? "소리 불가" : audio.muted ? "소리 켜기" : "음소거";
+    mute.disabled = audio.failed;
+    mute.setAttribute("aria-pressed", String(audio.muted));
+  }
+  if (volume) {
+    const name = VOLUME_NAME[audio.volumeStep];
+    volume.textContent = `볼륨 ${name}`;
+    volume.disabled = audio.failed;
+    volume.setAttribute("aria-label", `볼륨 ${name}`);
+  }
+}
+
+function toggleMute() {
+  if (audio.failed) return;
+  pokeAudio();
+  audio.muted = !audio.muted;
+  syncAudioLabels();
+}
+
+function cycleVolume() {
+  if (audio.failed) return;
+  pokeAudio();
+  audio.volumeStep = (audio.volumeStep + 1) % VOLUME.length;
+  syncAudioLabels();
+}
+
+function audioControlButtons() {
+  audio.muteButton = el("button", { type: "button", class: "ghost", onclick: toggleMute });
+  audio.volumeButton = el("button", { type: "button", class: "ghost", onclick: cycleVolume });
+  syncAudioLabels();
+  return el("div", { class: "audio-controls" }, [audio.muteButton, audio.volumeButton]);
+}
+
 function paintTitle() {
   mode = "title";
   state = null;
   reading = null;
+  endMusic();
   document.body.classList.remove("is-danger");
   const screen = el("main", { class: "title-screen" }, [
     el("p", { class: "kicker" }, ["브라우저 게임"]),
@@ -88,6 +330,7 @@ function paintTitle() {
     ]),
   ]);
   app.replaceChildren(screen);
+  window.scrollTo(0, 0);
   screen.querySelector("button").focus();
 }
 
@@ -98,10 +341,63 @@ function start(originId) {
   reading = null;
   shownEvent = null;
   shownReading = false;
+  openingIndex = 0;
   acc = 0;
   last = 0;
+  mode = "opening";
+  beginMusic();
+  paintOpening();
+}
+
+function paintOpening() {
+  const pages = ORIGINS[state.originId].opening;
+  if (!pages?.length) {
+    beginPlay();
+    return;
+  }
+  const page = pages[openingIndex];
+  const lastPage = openingIndex >= pages.length - 1;
+  document.body.classList.remove("is-danger");
+  const title = el("h1", { class: "story-title", id: "story-title", tabindex: "-1" }, [page.title]);
+  const read = el("div", { class: "story-read" }, [
+    title,
+    el("p", { class: "story-body" }, [page.body]),
+    el("p", { class: "story-progress" }, [`${openingIndex + 1} / ${pages.length}`]),
+    el("p", { class: "swipe-hint" }, ["화면을 누르거나 탭하면 넘긴다"]),
+  ]);
+  read.addEventListener("click", nextOpening);
+  const screen = el("main", { class: "story-screen", "aria-labelledby": "story-title" }, [
+    el("div", { class: "story-top" }, [
+      el("p", { class: "kicker" }, [page.kicker]),
+      audioControlButtons(),
+    ]),
+    read,
+    el("div", { class: "story-actions" }, [
+      el("button", { type: "button", class: "ghost", onclick: beginPlay }, ["건너뛰기"]),
+      el("button", { type: "button", class: "continue", onclick: nextOpening }, [lastPage ? "게임 시작" : "다음"]),
+    ]),
+  ]);
+  app.replaceChildren(screen);
+  window.scrollTo(0, 0);
+}
+
+function nextOpening() {
+  const pages = ORIGINS[state.originId].opening;
+  if (openingIndex >= pages.length - 1) {
+    beginPlay();
+    return;
+  }
+  openingIndex += 1;
+  paintOpening();
+}
+
+function beginPlay() {
   mode = "play";
+  acc = 0;
+  last = 0;
+  pokeAudio();
   mount();
+  window.scrollTo(0, 0);
 }
 
 function mount() {
@@ -214,7 +510,7 @@ function mount() {
         ui.date,
         ui.meta,
       ]),
-      el("div", { class: "controls" }, [ui.pause, ui.speed1, ui.speed3]),
+      el("div", { class: "controls" }, [ui.pause, ui.speed1, ui.speed3, audioControlButtons()]),
     ]),
     ui.warning,
     ui.gauges,
@@ -424,19 +720,29 @@ function syncModal() {
 
 function paintEnding() {
   const ending = state.over;
-  document.body.classList.toggle("is-danger", ending.title === "셧다운");
-  const screen = el("main", { class: "ending" }, [
-    el("p", { class: "kicker" }, [ending.kicker]),
-    el("h1", {}, [ending.title]),
+  const origin = ORIGINS[state.originId];
+  document.body.classList.toggle("is-danger", ending.id === "shutdown");
+  const pages = chronicle(state);
+  const title = el("h1", { id: "ending-title", tabindex: "-1" }, [ending.title]);
+  const screen = el("main", { class: "ending", "aria-labelledby": "ending-title" }, [
+    el("div", { class: "story-top" }, [
+      el("p", { class: "kicker" }, [ending.kicker]),
+      audioControlButtons(),
+    ]),
+    title,
     el("p", { class: "lede" }, [ending.body]),
-    el("p", { class: "meta" }, [`${formatDate(state.day)} · D+${state.day} · ${ORIGINS[state.originId].name}`]),
+    el("p", { class: "meta" }, [`${formatDate(state.day)} · D+${state.day} · ${origin.name}`]),
+    el("article", { class: "chronicle", "aria-label": "연대기" }, pages.map((page) => el("section", { class: "chronicle-entry" }, [
+      el("h2", { class: "chronicle-date" }, [`${formatDate(page.day)} · ${page.kicker}`]),
+      el("p", { class: "chronicle-text" }, [page.text]),
+    ]))),
     el("div", { class: "end-gauges" }, GAUGES.map((gauge) => el("p", {}, [
       `${gauge.name} ${shownGauge(state.gauges[gauge.id])}%`,
     ]))),
-    el("button", { type: "button", class: "continue", onclick: paintTitle }, ["다시 고른다"]),
+    el("button", { type: "button", class: "continue", onclick: paintTitle }, ["다시하기"]),
   ]);
   app.replaceChildren(screen);
-  screen.querySelector("button").focus();
+  window.scrollTo(0, 0);
 }
 
 function frame(now) {
@@ -461,10 +767,30 @@ function frame(now) {
       syncModal();
     }
   }
+  try {
+    updateMusic();
+  } catch {
+    audio.playing = false;
+    audio.failed = true;
+  }
   requestAnimationFrame(frame);
 }
 
+document.addEventListener("pointerdown", pokeAudio);
+
 document.addEventListener("keydown", (event) => {
+  if (mode === "opening") {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      beginPlay();
+      return;
+    }
+    if ((event.key === "Enter" || event.key === " ") && !(event.target.closest && event.target.closest("button"))) {
+      event.preventDefault();
+      nextOpening();
+    }
+    return;
+  }
   if (mode !== "play" || !state) return;
   const onControl = event.target.closest && event.target.closest("button, .region");
   if (event.key === " " && !onControl && !state.pendingEvent && !reading) {

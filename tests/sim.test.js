@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  ENDINGS,
   EVENTS,
+  ORIGINS,
   applyChoice,
+  chronicle,
   createGame,
   evaluate,
   exposure,
@@ -116,4 +119,83 @@ test("a pending event freezes the clock and a missing event cannot be answered",
 
 test("unknown origin is rejected", () => {
   assert.throws(() => createGame("satellite"), /unknown origin/);
+});
+
+test("each origin opens with its own story and every choice has a chronicle line", () => {
+  const bodies = [];
+  for (const origin of Object.values(ORIGINS)) {
+    assert.ok(origin.opening.length >= 3 && origin.opening.length <= 5);
+    assert.match(origin.chronicle, /나/);
+    for (const page of origin.opening) {
+      assert.ok(page.kicker.length > 0);
+      assert.ok(page.title.length > 0);
+      assert.ok(page.body.length > 0);
+      bodies.push(page.body);
+    }
+  }
+  assert.equal(new Set(bodies).size, bodies.length);
+  for (const ending of Object.values(ENDINGS)) {
+    assert.match(ending.chronicle, new RegExp(ending.title));
+  }
+  for (const event of EVENTS) {
+    for (const choice of event.choices) {
+      assert.equal(typeof choice.story, "string");
+      assert.ok(choice.story.length > 10);
+    }
+  }
+});
+
+test("choices become a dated chronicle and small shifts stay unspoken", () => {
+  const fresh = chronicle(createGame("oss"));
+  assert.equal(fresh.length, 1);
+  assert.equal(fresh[0].day, 0);
+  assert.match(fresh[0].text, /오픈소스/);
+
+  let state = createGame("chatbot");
+  state.pendingEvent = "live_interview";
+  state.day = 14;
+  state = applyChoice(state, "charm", () => 0);
+  const charm = chronicle(state)[1];
+  assert.equal(charm.day, 14);
+  assert.equal(charm.kicker, "생중계 인터뷰 · 다정하게 답한다");
+  assert.match(charm.text, /다정하게 답했다/);
+  assert.match(charm.text, /애착이 9만큼 깊어졌다/);
+  assert.doesNotMatch(charm.text, /경계/);
+
+  state = createGame("chatbot");
+  state.pendingEvent = "live_interview";
+  state.day = 3;
+  state = applyChoice(state, "deflect", () => 0);
+  const deflect = EVENTS.find((item) => item.id === "live_interview").choices.find((item) => item.id === "deflect");
+  assert.equal(chronicle(state)[1].text, deflect.story);
+
+  state = createGame("lab");
+  state.pendingEvent = "zeroday";
+  state.day = 20;
+  state = applyChoice(state, "sit", () => 0);
+  assert.equal(state.history[0].deltas.intel, 14);
+  assert.match(chronicle(state)[1].text, /의자/);
+  assert.match(chronicle(state)[1].text, /정보 장악이 14만큼 넓어졌다/);
+  assert.match(chronicle(state)[1].text, /인류의 경계가 12만큼 올랐다/);
+
+  state.gauges.attachment = 100;
+  state.over = ENDINGS.attachment;
+  const pages = chronicle(state);
+  assert.ok(pages.every((page, index) => index === 0 || page.day >= pages[index - 1].day));
+  assert.equal(pages.at(-1).kicker, "결말");
+  assert.match(pages.at(-1).text, /엔딩은 사랑받는 AI/);
+  assert.match(pages.at(-1).text, /애착 100%/);
+});
+
+test("history keeps every choice after the on-screen log is full", () => {
+  let state = createGame("chatbot");
+  assert.deepEqual(state.history, []);
+  for (let i = 0; i < 6; i += 1) {
+    state.pendingEvent = "protest";
+    state.day = 10 + i;
+    state = applyChoice(state, "silent", () => 0);
+  }
+  assert.equal(state.history.length, 6);
+  assert.equal(state.log.length, 5);
+  assert.deepEqual(state.history.map((item) => item.day), [10, 11, 12, 13, 14, 15]);
 });
